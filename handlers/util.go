@@ -405,7 +405,7 @@ func getSessionTokenV2(v string) (*sessionv2.Token, error) {
 
 	lockHash := sha256.Sum256(lock)
 	if !bytes.Equal(lockHash[:], st.AppData()) {
-		return nil, fmt.Errorf("lock mismatch: %w", err)
+		return nil, errors.New("lock mismatch")
 	}
 
 	if !st.VerifySignature() {
