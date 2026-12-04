@@ -8,7 +8,7 @@ require (
 	github.com/moby/moby/api v1.57.0
 	github.com/nspcc-dev/neo-go v0.124.0
 	github.com/nspcc-dev/neofs-sdk-go v1.0.0-rc.25.0.20261204074533-679f5e5055d3
-	github.com/oapi-codegen/echo-middleware v1.1.0
+	github.com/oapi-codegen/echo-middleware v1.2.1
 	github.com/oapi-codegen/runtime v1.7.0
 	github.com/prometheus/client_golang v1.24.1
 	github.com/spf13/pflag v1.0.10

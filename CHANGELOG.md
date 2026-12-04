@@ -18,6 +18,7 @@ This document outlines major changes between releases.
 - github.com/labstack/echo/v4 v4.16.3 => v4.16.6 (#457)
 - github.com/moby/moby/api v1.56.1 => v1.57.0 (#457)
 - github.com/nspcc-dev/neo-go v0.123.0 => v0.124.0 (#457)
+- github.com/oapi-codegen/echo-middleware v1.1.0 => v1.2.1 (#457)
 
 ### Upgrading from 0.21.0
 

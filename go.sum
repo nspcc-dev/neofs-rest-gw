@@ -144,8 +144,8 @@ github.com/nspcc-dev/neofs-sdk-go v1.0.0-rc.25.0.20261204074533-679f5e5055d3 h1:
 github.com/nspcc-dev/neofs-sdk-go v1.0.0-rc.25.0.20261204074533-679f5e5055d3/go.mod h1:AMCID3qO4GK2/eYF08a9NyCFLYN9DYXIP7stOx5NBh0=
 github.com/nspcc-dev/rfc6979 v0.2.4 h1:NBgsdCjhLpEPJZqmC9rciMZDcSY297po2smeaRjw57k=
 github.com/nspcc-dev/rfc6979 v0.2.4/go.mod h1:86ylDw6Kss+P6v4QAJqo1Sp3mC0/Zr9G97xSjQ9TuFg=
-github.com/oapi-codegen/echo-middleware v1.1.0 h1:J0aQ2MOCbwejG/73QkPwtlfzz7iOUh8g/IOATjin/fc=
-github.com/oapi-codegen/echo-middleware v1.1.0/go.mod h1:ClZP161QkAxUz9HJ6TaLyN96Y/SyvFaROsc3mQNz49A=
+github.com/oapi-codegen/echo-middleware v1.2.1 h1:16R3h5INEFAHsBuRW6/f/IZw2Ipe0zUcxWBmY01pKmI=
+github.com/oapi-codegen/echo-middleware v1.2.1/go.mod h1:mNE4Nk59o8PNRctKbz6kqNud7uthi4DupZ8w7bfUHvw=
 github.com/oapi-codegen/nullable v1.1.0 h1:eAh8JVc5430VtYVnq00Hrbpag9PFRGWLjxR1/3KntMs=
 github.com/oapi-codegen/nullable v1.1.0/go.mod h1:KUZ3vUzkmEKY90ksAmit2+5juDIhIZhfDl+0PwOQlFY=
 github.com/oapi-codegen/runtime v1.7.0 h1:t7358VYPvNbWJ9gdAkIK/smVeHpBf6yp8VTsaZsb/7k=
