@@ -337,6 +337,17 @@ func (a *RestAPI) V2CompleteAuthSessionToken(ctx echo.Context) error {
 		return ctx.JSON(http.StatusBadRequest, a.logAndGetErrorResponse("invalid lock", err, log))
 	}
 
+	if apiParams.Origin != "" {
+		originToken, err := getOriginalSessionTokenV2(apiParams.Origin)
+		if err != nil {
+			return ctx.JSON(http.StatusBadRequest, a.logAndGetErrorResponse("invalid origin token", err, log))
+		}
+
+		// The origin hash is a part of the signed body, so the origin is
+		// attached before the signature is verified.
+		sessionToken.SetOrigin(originToken)
+	}
+
 	signatureValue, err := decodeHexOrBase64(apiParams.Signature)
 	if err != nil {
 		return ctx.JSON(http.StatusBadRequest, a.logAndGetErrorResponse("couldn't decode session token signature", err, log))
@@ -358,15 +369,6 @@ func (a *RestAPI) V2CompleteAuthSessionToken(ctx echo.Context) error {
 		if !sessionToken.VerifySignature() {
 			return ctx.JSON(http.StatusBadRequest, a.logAndGetErrorResponse("invalid signature", errors.New("invalid signature"), log))
 		}
-	}
-
-	if apiParams.Origin != "" {
-		originToken, err := getOriginalSessionTokenV2(apiParams.Origin)
-		if err != nil {
-			return ctx.JSON(http.StatusBadRequest, a.logAndGetErrorResponse("invalid origin token", err, log))
-		}
-
-		sessionToken.SetOrigin(originToken)
 	}
 
 	if err = sessionToken.Validate(&noopNNSResolver{}); err != nil {
