@@ -14,6 +14,7 @@ This document outlines major changes between releases.
 
 ### Updated
 - github.com/nspcc-dev/neofs-sdk-go v1.0.0-rc.24 => v1.0.0-rc.25.0.20261204074533-679f5e5055d3 (#457)
+- github.com/getkin/kin-openapi v0.149.0 => v0.153.0 (#457)
 
 ### Upgrading from 0.21.0
 
