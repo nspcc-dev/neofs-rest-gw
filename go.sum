@@ -138,8 +138,8 @@ github.com/nspcc-dev/go-ordered-json v0.0.0-20260826165212-78b9a86d413c h1:O3hxB
 github.com/nspcc-dev/go-ordered-json v0.0.0-20260826165212-78b9a86d413c/go.mod h1:GzAQ4bD6VZ6orzok4l8tqf7ewlcshsgbbqaYdHPtDbo=
 github.com/nspcc-dev/hrw/v2 v2.0.4 h1:o3Zh/2aF+IgGpvt414f46Ya20WG9u9vWxVd16ErFI8w=
 github.com/nspcc-dev/hrw/v2 v2.0.4/go.mod h1:dUjOx27zTTvoPmT5EG25vSSWL2tKS7ndAa2TPTiZwFo=
-github.com/nspcc-dev/neo-go v0.123.0 h1:xXUuAm2AhNuOX5elq9HgQIM6+ZwuJGLDj+XsgwqBRUQ=
-github.com/nspcc-dev/neo-go v0.123.0/go.mod h1:hFS3FToywd/7nIduyzyWAyTlNLo8haclJ+6Y1CopOis=
+github.com/nspcc-dev/neo-go v0.124.0 h1:Ou8QuhM6lwt6GVZllJZlssovgtA5IdilowKejpXx634=
+github.com/nspcc-dev/neo-go v0.124.0/go.mod h1:NhIFXeT26BzIs1s5YSpzy3XyaPI00VDCOk0lbQzR7kE=
 github.com/nspcc-dev/neofs-sdk-go v1.0.0-rc.25.0.20261204074533-679f5e5055d3 h1:hgh/yKvVWL9ndQIRWh7EO0dn2ObOovXhnounlzy+Pl0=
 github.com/nspcc-dev/neofs-sdk-go v1.0.0-rc.25.0.20261204074533-679f5e5055d3/go.mod h1:AMCID3qO4GK2/eYF08a9NyCFLYN9DYXIP7stOx5NBh0=
 github.com/nspcc-dev/rfc6979 v0.2.4 h1:NBgsdCjhLpEPJZqmC9rciMZDcSY297po2smeaRjw57k=
