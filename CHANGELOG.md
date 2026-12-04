@@ -23,6 +23,7 @@ This document outlines major changes between releases.
 - github.com/prometheus/client_golang v1.24.1 => v1.25.0 (#457)
 - github.com/spf13/pflag v1.0.10 => v1.1.0 (#457)
 - golang.org/x/term v0.46.0 => v0.48.0 (#457)
+- github.com/testcontainers/testcontainers-go v0.44.0 => v0.45.0 (#457)
 
 ### Upgrading from 0.21.0
 
