@@ -14,6 +14,7 @@ import (
 	"github.com/nspcc-dev/neofs-rest-gw/internal/util"
 	"github.com/nspcc-dev/neofs-rest-gw/metrics"
 	"github.com/nspcc-dev/neofs-sdk-go/client"
+	apistatus "github.com/nspcc-dev/neofs-sdk-go/client/status"
 	"github.com/nspcc-dev/neofs-sdk-go/container"
 	"github.com/nspcc-dev/neofs-sdk-go/container/acl"
 	cid "github.com/nspcc-dev/neofs-sdk-go/container/id"
@@ -30,8 +31,6 @@ const (
 	defaultBasicACL        = acl.NamePrivate
 	attributeName          = "Name"
 	attributeTimestamp     = "Timestamp"
-
-	attributesValidUntilDuration = 10 * time.Second
 
 	maxAttributePayloadSize = 65536 // 64kb
 )
@@ -321,32 +320,28 @@ func (a *RestAPI) PutContainerAttribute(ctx echo.Context, containerId apiserver.
 		return ctx.JSON(http.StatusBadRequest, a.logAndGetErrorResponse("invalid attribute", err, log))
 	}
 
-	var (
-		prm = client.SetContainerAttributeParameters{
-			ID:         cnrID,
-			Attribute:  attributeName,
-			Value:      string(bts),
-			ValidUntil: time.Now().Add(attributesValidUntilDuration),
-		}
-		o client.SetContainerAttributeOptions
-	)
-
 	sessionTokenV2, err := sessionTokensFromAuthHeader(ctx, sessionv2.VerbContainerSetAttribute, cnrID)
 	if err != nil {
 		return ctx.JSON(http.StatusForbidden, a.logAndGetErrorResponse("invalid auth", err, log))
 	}
 
+	var o client.AddContainerAttributeOptions
 	if sessionTokenV2 != nil {
-		o.AttachSessionToken(*sessionTokenV2)
+		o.WithinSessionV2(*sessionTokenV2)
 	}
 
-	sig, err := client.SignSetContainerAttributeParameters(a.signer, prm)
+	cnr, err := getContainer(ctx.Request().Context(), a.pool, cnrID)
 	if err != nil {
-		return ctx.JSON(http.StatusForbidden, a.logAndGetErrorResponse("sign set container attribute", err, log))
+		resp := a.logAndGetErrorResponse("get container", err, log)
+		return ctx.JSON(getResponseCodeFromStatus(err), resp)
 	}
 
-	if err = a.pool.SetContainerAttribute(ctx.Request().Context(), prm, sig, o); err != nil {
-		return ctx.JSON(http.StatusForbidden, a.logAndGetErrorResponse("set container attribute", err, log))
+	if err = a.pool.AddContainerAttribute(ctx.Request().Context(), a.signer, cnrID, attributeName, string(bts), cnr.Revision(), &o); err != nil {
+		code := http.StatusForbidden
+		if errors.Is(err, apistatus.ErrContainerRevisionMismatch) {
+			code = http.StatusConflict
+		}
+		return ctx.JSON(code, a.logAndGetErrorResponse("set container attribute", err, log))
 	}
 
 	ctx.Response().Header().Set(accessControlAllowOriginHeader, "*")
@@ -370,31 +365,28 @@ func (a *RestAPI) DeleteContainerAttribute(ctx echo.Context, containerId apiserv
 		return ctx.JSON(http.StatusBadRequest, a.logAndGetErrorResponse("unknown attribute", fmt.Errorf("%s", attributeName), log))
 	}
 
-	var (
-		prm = client.RemoveContainerAttributeParameters{
-			ID:         cnrID,
-			Attribute:  attributeName,
-			ValidUntil: time.Now().Add(attributesValidUntilDuration),
-		}
-		o client.RemoveContainerAttributeOptions
-	)
-
 	sessionTokenV2, err := sessionTokensFromAuthHeader(ctx, sessionv2.VerbContainerRemoveAttribute, cnrID)
 	if err != nil {
 		return ctx.JSON(http.StatusForbidden, a.logAndGetErrorResponse("invalid auth", err, log))
 	}
 
+	var o client.DeleteContainerAttributeOptions
 	if sessionTokenV2 != nil {
-		o.AttachSessionToken(*sessionTokenV2)
+		o.WithinSessionV2(*sessionTokenV2)
 	}
 
-	sig, err := client.SignRemoveContainerAttributeParameters(a.signer, prm)
+	cnr, err := getContainer(ctx.Request().Context(), a.pool, cnrID)
 	if err != nil {
-		return ctx.JSON(http.StatusInternalServerError, a.logAndGetErrorResponse("sign remove container attribute", err, log))
+		resp := a.logAndGetErrorResponse("get container", err, log)
+		return ctx.JSON(getResponseCodeFromStatus(err), resp)
 	}
 
-	if err = a.pool.RemoveContainerAttribute(ctx.Request().Context(), prm, sig, o); err != nil {
-		return ctx.JSON(http.StatusInternalServerError, a.logAndGetErrorResponse("remove container attribute", err, log))
+	if err = a.pool.DeleteContainerAttribute(ctx.Request().Context(), a.signer, cnrID, attributeName, cnr.Revision(), &o); err != nil {
+		code := http.StatusInternalServerError
+		if errors.Is(err, apistatus.ErrContainerRevisionMismatch) {
+			code = http.StatusConflict
+		}
+		return ctx.JSON(code, a.logAndGetErrorResponse("remove container attribute", err, log))
 	}
 
 	ctx.Response().Header().Set(accessControlAllowOriginHeader, "*")

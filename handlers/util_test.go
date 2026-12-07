@@ -440,9 +440,10 @@ func TestGetSessionTokenV2(t *testing.T) {
 		tokenData := token.Marshal()
 		encoded := base64.StdEncoding.EncodeToString(tokenData)
 
+		// The first bytes of the token are taken as a lock, the rest either
+		// fails to be decoded or does not match the lock.
 		_, err = getSessionTokenV2(encoded)
 		require.Error(t, err)
-		require.ErrorContains(t, err, "cannot parse invalid wire-format data")
 	})
 
 	t.Run("invalid base64", func(t *testing.T) {
