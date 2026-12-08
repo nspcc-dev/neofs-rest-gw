@@ -10,6 +10,7 @@ This document outlines major changes between releases.
 - 500/504 status instead of 400 for object upload with payload shorter than Content-Length (#445)
 
 ### Changed
+- API requests are validated against the OpenAPI spec (#456)
 - `containerId` in the eACL body is optional and deprecated, it is taken from the path (#459)
 
 ### Removed

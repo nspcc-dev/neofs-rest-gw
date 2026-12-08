@@ -20,7 +20,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/labstack/echo/v4"
 	container2 "github.com/moby/moby/api/types/container"
 	"github.com/nspcc-dev/neo-go/pkg/crypto/keys"
 	"github.com/nspcc-dev/neofs-rest-gw/handlers"
@@ -41,7 +40,6 @@ import (
 	"github.com/nspcc-dev/neofs-sdk-go/pool"
 	"github.com/nspcc-dev/neofs-sdk-go/session/v2"
 	"github.com/nspcc-dev/neofs-sdk-go/user"
-	middleware "github.com/oapi-codegen/echo-middleware"
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/require"
 	"github.com/testcontainers/testcontainers-go"
@@ -242,14 +240,8 @@ func runServer(ctx context.Context, t *testing.T, node string) context.CancelFun
 	neofsAPI, err := newNeofsAPI(cancelCtx, l, v)
 	require.NoError(t, err)
 
-	swagger, err := apiserver.GetSpec()
+	e, err := newEcho(l, neofsAPI)
 	require.NoError(t, err)
-
-	e := echo.New()
-	e.HideBanner = true
-
-	e.Group(baseURL, middleware.OapiRequestValidator(swagger))
-	apiserver.RegisterHandlersWithBaseURL(e, neofsAPI, baseURL)
 
 	go func() {
 		err := e.Start(testListenAddress)
@@ -1471,7 +1463,7 @@ func restContainerEACLPutSessionV2(ctx context.Context, t *testing.T, clientPool
 				}},
 			}
 
-			setAndCheckEACLError(ctx, t, http.StatusBadRequest, "unsupported match type", req, httpClient, cnrID, signedToken)
+			setAndCheckEACLError(ctx, t, http.StatusBadRequest, "value is not one of the allowed values", req, httpClient, cnrID, signedToken)
 		})
 
 		t.Run("Empty key", func(t *testing.T) {
@@ -3647,7 +3639,9 @@ func v2AuthSessionToken(ctx context.Context, t *testing.T) {
 
 	t.Run("invalid owner", func(t *testing.T) {
 		request := apiserver.SessionTokenV2Request{
-			Issuer: "invalid owner",
+			Issuer:   "invalid owner",
+			Targets:  []string{targetID.String()},
+			Contexts: []apiserver.TokenContext{{Verbs: []apiserver.TokenVerb{"OBJECT_PUT"}}},
 		}
 
 		httpClient := defaultHTTPClient()
@@ -3656,7 +3650,9 @@ func v2AuthSessionToken(ctx context.Context, t *testing.T) {
 
 	t.Run("zero targets", func(t *testing.T) {
 		request := apiserver.SessionTokenV2Request{
-			Issuer: ownerID.String(),
+			Issuer:   ownerID.String(),
+			Targets:  []string{},
+			Contexts: []apiserver.TokenContext{{Verbs: []apiserver.TokenVerb{"OBJECT_PUT"}}},
 		}
 
 		httpClient := defaultHTTPClient()
@@ -3665,8 +3661,9 @@ func v2AuthSessionToken(ctx context.Context, t *testing.T) {
 
 	t.Run("both targets empty", func(t *testing.T) {
 		request := apiserver.SessionTokenV2Request{
-			Issuer:  ownerID.String(),
-			Targets: []string{""},
+			Issuer:   ownerID.String(),
+			Targets:  []string{""},
+			Contexts: []apiserver.TokenContext{{Verbs: []apiserver.TokenVerb{"OBJECT_PUT"}}},
 		}
 
 		httpClient := defaultHTTPClient()
@@ -3703,7 +3700,7 @@ func v2AuthSessionToken(ctx context.Context, t *testing.T) {
 		}
 
 		httpClient := defaultHTTPClient()
-		makeV2AuthSessionTokenRequest(ctx, t, request, httpClient, http.StatusBadRequest, "invalid verb")
+		makeV2AuthSessionTokenRequest(ctx, t, request, httpClient, http.StatusBadRequest, "value is not one of the allowed values")
 	})
 
 	t.Run("invalid expiration", func(t *testing.T) {
