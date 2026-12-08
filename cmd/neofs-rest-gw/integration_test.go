@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"crypto/rand"
@@ -11,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"net"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -2302,6 +2304,40 @@ func restNewObjectUploadPayloadShapes(ctx context.Context, t *testing.T, clientP
 			require.Equal(t, tc.content, payload)
 		})
 	}
+
+	t.Run("shortened", func(t *testing.T) {
+		httpClient := defaultHTTPClient()
+		bearerToken := makeAuthTokenRequest(ctx, t, append([]apiserver.Record{formAllowRecord(apiserver.PUT)}, getRestrictBearerRecords()...), httpClient, false)
+		resp := completeBearerToken(ctx, t, httpClient, bearerToken)
+
+		query := make(url.Values)
+		query.Add(fullBearerQuery, "true")
+
+		// net/http client refuses to send a body shorter than Content-Length, so
+		// the request is written to the connection directly.
+		const declaredLen = 64
+		content := large[:declaredLen/2]
+
+		conn, err := net.Dial("tcp", testListenAddress)
+		require.NoError(t, err)
+		defer func() { _ = conn.Close() }()
+		require.NoError(t, conn.SetDeadline(time.Now().Add(time.Minute)))
+
+		_, err = fmt.Fprintf(conn, "POST /v1/objects/%s?%s HTTP/1.1\r\nHost: %s\r\nContent-Type: application/octet-stream\r\nAuthorization: Bearer %s\r\nContent-Length: %d\r\n\r\n%s",
+			cnrID, query.Encode(), testListenAddress, resp.Token, declaredLen, content)
+		require.NoError(t, err)
+		// Signal the end of the body, but stay able to read the response.
+		require.NoError(t, conn.(*net.TCPConn).CloseWrite())
+
+		httpResp, err := http.ReadResponse(bufio.NewReader(conn), nil)
+		require.NoError(t, err)
+		defer func() { _ = httpResp.Body.Close() }()
+		respBody, err := io.ReadAll(httpResp.Body)
+		require.NoError(t, err)
+
+		require.Equal(t, http.StatusBadRequest, httpResp.StatusCode, "resp: %s", respBody)
+		require.Contains(t, string(respBody), io.ErrUnexpectedEOF.Error())
+	})
 }
 
 func restNewObjectUploadSessionTokenV2(ctx context.Context, t *testing.T, clientPool *pool.Pool, cnrID cid.ID, signer user.Signer, useBearer bool) {
