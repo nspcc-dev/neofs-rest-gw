@@ -23,6 +23,7 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/FormBearerRequest'
+        required: true
       responses:
         "200":
           description: Base64 encoded stable binary marshaled bearer token bodies.
@@ -69,6 +70,7 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CompleteUnsignedBearerTokenRequest'
+        required: true
       responses:
         "200":
           description: Base64 encoded stable binary marshaled bearer token.
@@ -161,6 +163,7 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CompleteSessionTokenV2Request'
+        required: true
       responses:
         "200":
           description: Base64 encoded stable binary marshaled signed session v2 token.
