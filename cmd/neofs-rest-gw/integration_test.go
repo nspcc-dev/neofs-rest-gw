@@ -1567,7 +1567,7 @@ func restContainerEACLGet(ctx context.Context, t *testing.T, p *pool.Pool, cnrID
 	responseTable := &apiserver.Eacl{}
 	doRequest(t, httpClient, request, http.StatusOK, responseTable)
 
-	require.Equal(t, cnrID.EncodeToString(), responseTable.ContainerId)
+	require.Equal(t, cnrID.EncodeToString(), responseTable.ContainerId) //nolint:staticcheck // Returned until removed.
 
 	actualTable, err := util.ToNativeTable(responseTable.Records)
 	require.NoError(t, err)
@@ -1894,7 +1894,7 @@ func restContainerPostEACLSessionTokenV2(ctx context.Context, t *testing.T, clie
 		responseTable := &apiserver.Eacl{}
 		doRequest(t, httpClient, request, http.StatusOK, responseTable)
 
-		require.Equal(t, cnrID.EncodeToString(), responseTable.ContainerId)
+		require.Equal(t, cnrID.EncodeToString(), responseTable.ContainerId) //nolint:staticcheck // Returned until removed.
 
 		actualTable, err := util.ToNativeTable(responseTable.Records)
 		require.NoError(t, err)

@@ -136,7 +136,7 @@ func TestEACLFromNative(t *testing.T) {
 
 	res, err := eaclFromNative(cnrID, table)
 	require.NoError(t, err)
-	require.Equal(t, cnrID.EncodeToString(), res.ContainerId)
+	require.Equal(t, cnrID.EncodeToString(), res.ContainerId) //nolint:staticcheck // Returned until removed.
 	require.Len(t, res.Records, 2)
 	require.Equal(t, apiserver.DENY, res.Records[0].Action)
 	require.Equal(t, apiserver.GET, res.Records[0].Operation)

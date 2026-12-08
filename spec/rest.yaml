@@ -284,7 +284,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SearchRequest'
-        required: true
       responses:
         "200":
           description: List of objects
@@ -439,7 +438,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ContainerPostInfo'
-        required: true
       responses:
         "201":
           description: Container created.
@@ -1288,12 +1286,16 @@ components:
         lifetime:
           description: Token lifetime in epoch. Default is 100.
           type: integer
+          nullable: true
         owner:
           description: If set, the account authorized by this token.
           type: string
+          nullable: true
           example: NfgHwwTi3wHAS8aFAN243C5vGbkYDpqLHP
         records:
           type: array
+          nullable: true
+          x-go-type-skip-optional-pointer: true
           items:
             $ref: '#/components/schemas/Record'
       description: Bearer token that is expected to be formed.
@@ -1318,7 +1320,6 @@ components:
     Record:
       required:
         - action
-        - filters
         - operation
         - targets
       type: object
@@ -1329,10 +1330,15 @@ components:
           $ref: '#/components/schemas/Operation'
         filters:
           type: array
+          nullable: true
+          x-go-type-skip-optional-pointer: true
+          x-omitempty: false
           items:
             $ref: '#/components/schemas/Filter'
         targets:
           type: array
+          nullable: true
+          x-go-type-skip-optional-pointer: true
           items:
             $ref: '#/components/schemas/Target'
       description: A single NeoFS EACL rule.
@@ -1365,7 +1371,6 @@ components:
         - headerType
         - key
         - matchType
-        - value
       type: object
       properties:
         headerType:
@@ -1376,6 +1381,8 @@ components:
           type: string
         value:
           type: string
+          x-go-type-skip-optional-pointer: true
+          x-omitempty: false
       description: Filter in NeoFS EACL to check particular properties of the request
         or the object.
       example:
@@ -1411,12 +1418,14 @@ components:
           $ref: '#/components/schemas/Role'
         keys:
           type: array
+          nullable: true
           items:
             type: string
           description: Target to apply the ACL rule. It is a list of public keys to match.
           x-go-type-skip-optional-pointer: true
         accounts:
           type: array
+          nullable: true
           description: Target to apply the ACL rule with NeoFS accounts.
           items:
             type: string
@@ -1446,11 +1455,13 @@ components:
           x-go-type-skip-optional-pointer: true
         attributes:
           type: array
+          nullable: true
           x-go-type-skip-optional-pointer: true
           items:
             $ref: '#/components/schemas/Attribute'
         eacl:
           type: array
+          nullable: true
           description: |
             Optional initial extended ACL table. Requires an extendable basicAcl
             and a session token authorizing CONTAINER_SET_EACL with an empty container id.
@@ -1460,7 +1471,7 @@ components:
             $ref: '#/components/schemas/Record'
       description: |
         <p>Request body to create container. To specify container name use appropriate property (name provided in attributes will be ignored).<p>
-        <p>To create a container you must provide <code>PlacementPolicy</code> and <code>BasicACL</code>.</p>
+        <p>If omitted, <code>PlacementPolicy</code> defaults to <code>REP 3</code> and <code>BasicACL</code> to <code>private</code>.</p>
 
         <h5>Placement policy</h5>
         <p>Placement policy allows you control where and how the container (and its object) is stored. For example, you want to store 3 copies of every object, so you can use the following policy:</p>
@@ -1636,8 +1647,6 @@ components:
     SearchFilter:
       required:
         - key
-        - match
-        - value
       type: object
       properties:
         key:
@@ -1645,9 +1654,13 @@ components:
           description: For special `$Object:ROOT` and `$Object:PHY` filters value and match are ignored, other object header filters are supported normally.
         value:
           type: string
+          x-go-type-skip-optional-pointer: true
+          x-omitempty: false
           description: Numeric filters MatchNumGT, MatchNumGE, MatchNumLT, MatchNumLE can be in range [-2^255, 2^255 -1].
         match:
-          $ref: '#/components/schemas/SearchMatch'
+          allOf:
+            - $ref: '#/components/schemas/SearchMatch'
+          x-go-type-skip-optional-pointer: true
       description: Filter for object search operation.
       example:
         key: FileName
@@ -1666,18 +1679,21 @@ components:
         - MatchNumLT
         - MatchNumLE
     SearchRequest:
-      required:
-        - filters
-        - attributes
       type: object
       properties:
         filters:
           type: array
+          nullable: true
+          x-go-type-skip-optional-pointer: true
+          x-omitempty: false
           description: It must contain 7 filters as maximum.
           items:
             $ref: '#/components/schemas/SearchFilter'
         attributes:
           type: array
+          nullable: true
+          x-go-type-skip-optional-pointer: true
+          x-omitempty: false
           description: Attribute list to be returned for each object. It must contain 7 attributes as maximum.
           items:
             type: string
@@ -1741,13 +1757,18 @@ components:
     Eacl:
       required:
         - records
-        - containerId
       type: object
       properties:
         containerId:
           type: string
+          deprecated: true
+          x-deprecated-reason: Ignored in requests, the container is taken from the path.
+          x-go-type-skip-optional-pointer: true
+          x-omitempty: false
         records:
           type: array
+          nullable: true
+          x-go-type-skip-optional-pointer: true
           items:
             $ref: '#/components/schemas/Record'
       description: EACL NeoFS table.
@@ -1930,18 +1951,21 @@ components:
           x-go-type-skip-optional-pointer: true
         expiration-rfc3339:
           type: string
+          nullable: true
           description: |
             Specifies the expiration time in RFC3339 format. Examples:
             - "2024-12-31T23:59:59Z" represents the last moment of 2024 in UTC.
             - "2024-12-31T15:59:59-08:00" represents 3:59 PM on December 31, 2024, Pacific Time.
         expiration-duration:
           type: string
+          nullable: true
           description: |
             Specifies the duration until session expiration in Go's duration format. Examples:
               - "300s" represents 5 minutes.
               - "2h45m" represents 2 hours and 45 minutes.
         expiration-timestamp:
           type: integer
+          nullable: true
           description: Specifies the exact timestamp of token expiration. If set, should be positive.
         origin:
           description: If passed, sets the origin token for delegation chain. Base64 encoded.
