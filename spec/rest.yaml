@@ -278,7 +278,7 @@ paths:
       requestBody:
         description: A set of filters for search operation.
         content:
-          '*/*':
+          application/json:
             schema:
               $ref: '#/components/schemas/SearchRequest'
         required: true
@@ -433,7 +433,7 @@ paths:
       requestBody:
         description: Container info
         content:
-          '*/*':
+          application/json:
             schema:
               $ref: '#/components/schemas/ContainerPostInfo'
         required: true
@@ -729,7 +729,7 @@ paths:
       requestBody:
         description: EACL for container.
         content:
-          '*/*':
+          application/json:
             schema:
               $ref: '#/components/schemas/Eacl'
         required: true
