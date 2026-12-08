@@ -400,7 +400,7 @@ paths:
           in: query
           description: The numbers of containers to return.
           schema:
-            maximum: 10000
+            maximum: 1000
             minimum: 1
             type: integer
             default: 100

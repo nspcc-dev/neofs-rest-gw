@@ -148,11 +148,11 @@ func TestRequestValidator(t *testing.T) {
 			code: http.StatusBadRequest,
 		},
 		{
-			name: "limit at max", method: http.MethodGet, path: "/v1/containers?ownerId=" + ownerID + "&limit=10000",
+			name: "limit at max", method: http.MethodGet, path: "/v1/containers?ownerId=" + ownerID + "&limit=1000",
 			code: http.StatusOK, handler: "ListContainers",
 		},
 		{
-			name: "limit above max", method: http.MethodGet, path: "/v1/containers?ownerId=" + ownerID + "&limit=10001",
+			name: "limit above max", method: http.MethodGet, path: "/v1/containers?ownerId=" + ownerID + "&limit=1001",
 			code: http.StatusBadRequest,
 		},
 		{
