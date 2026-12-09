@@ -1476,6 +1476,9 @@ components:
         <h5>Placement policy</h5>
         <p>Placement policy allows you control where and how the container (and its object) is stored. For example, you want to store 3 copies of every object, so you can use the following policy:</p>
         <pre><code>REP 3</code></pre>
+        <p>Objects can also be stored using erasure coding. For example, to split every object into 3 data parts and 1 parity part and to consider a PUT successful when at least 3 of the 4 parts are stored, use:</p>
+        <pre><code>EC 3/1 MINPARTS 3</code></pre>
+        <p><code>MINPARTS</code> is optional and sets the minimum number of parts that must be stored for a PUT to succeed. It must be between the number of data parts and the total number of data and parity parts (from 3 to 4 in the example above). When omitted (or set to <code>0</code>), all parts must be stored.</p>
         <p><code>CBF 4294967295</code> is a special flexible container backup factor: with it, the selector count is the maximum number of container nodes instead of being multiplied by CBF, and <code>SELECT *</code> takes all nodes matching the selector. <code>SELECT *</code> is allowed only with the flexible CBF. For example, to use all nodes of the network as container nodes for 2 object replicas or for 3/1 erasure coding:</p>
         <pre><code>REP 2
         CBF 4294967295
