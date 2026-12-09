@@ -39,6 +39,7 @@ var (
 	errNeoFSRequestFailed = errors.New("neofs request failed")
 	errEACLDisabled       = errors.New("extended ACL is disabled for this container")
 	errInvalidEACL        = errors.New("invalid initial eACL")
+	errInvalidPolicy      = errors.New("couldn't parse placement policy")
 )
 
 // PostContainer handler that creates container in NeoFS.
@@ -64,7 +65,7 @@ func (a *RestAPI) PostContainer(ctx echo.Context, params apiserver.PostContainer
 	if err != nil {
 		resp := a.logAndGetErrorResponse("create container", err, log)
 
-		if errors.Is(err, errEACLDisabled) || errors.Is(err, errInvalidEACL) {
+		if errors.Is(err, errEACLDisabled) || errors.Is(err, errInvalidEACL) || errors.Is(err, errInvalidPolicy) {
 			return ctx.JSON(http.StatusBadRequest, resp)
 		}
 
@@ -522,7 +523,7 @@ func createContainer(ctx context.Context, p *pool.Pool, sessionTokenV2 *sessionv
 	var policy netmap.PlacementPolicy
 	err := policy.DecodeString(request.PlacementPolicy)
 	if err != nil {
-		return cid.ID{}, fmt.Errorf("couldn't parse placement policy: %w", err)
+		return cid.ID{}, fmt.Errorf("%w: %w", errInvalidPolicy, err)
 	}
 
 	if request.BasicAcl == "" {

@@ -144,6 +144,9 @@ func runTests(ctx context.Context, t *testing.T, key *keys.PrivateKey, node stri
 	t.Run("rest post container with eacl session v2", func(t *testing.T) {
 		restContainerPostEACLSessionTokenV2(ctx, t, clientPool, sessionV2Signer)
 	})
+	t.Run("rest post container placement policies", func(t *testing.T) {
+		restContainerPostPlacementPolicies(ctx, t, sessionV2Signer)
+	})
 	t.Run("rest get container", func(t *testing.T) { restContainerGet(ctx, t, owner, cnrID) })
 	t.Run("rest delete container session v2", func(t *testing.T) { restContainerDeleteSessionV2(ctx, t, clientPool, owner, signer, sessionV2Signer) })
 	t.Run("rest put container eacl session v2", func(t *testing.T) { restContainerEACLPutSessionV2(ctx, t, clientPool, owner, signer, sessionV2Signer) })
@@ -1956,6 +1959,79 @@ func restContainerPostEACLSessionTokenV2(ctx context.Context, t *testing.T, clie
 		_, err := clientPool.ContainerEACL(ctx, emptyCnrID, client.PrmContainerEACL{})
 		require.Error(t, err)
 	})
+}
+
+func restContainerPostPlacementPolicies(ctx context.Context, t *testing.T, signer user.Signer) {
+	var (
+		httpClient  = defaultHTTPClient()
+		signedToken = getSignedSessionToken(ctx, t, apiserver.SessionTokenV2Request{
+			Contexts: []apiserver.TokenContext{{Verbs: []apiserver.TokenVerb{"CONTAINER_PUT"}}},
+			Issuer:   signer.UserID().String(),
+			Targets:  []string{gateMetadataID(ctx, t).String()},
+		}, httpClient, signer)
+	)
+
+	// 4294967295 is the flexible CBF value: the number of selected nodes is not
+	// limited by the selector count, and "SELECT *" is allowed.
+	for _, tc := range []struct {
+		name   string
+		policy string
+		// EC needs at least data+parity nodes to store an object, so
+		// uploads are not checked on single-node test networks.
+		upload bool
+	}{
+		{name: "REP select all", policy: "REP 1\nCBF 4294967295\nSELECT * FROM *", upload: true},
+		{name: "EC select all", policy: "EC 1/1 IN X\nCBF 4294967295\nSELECT * FROM * AS X"},
+		{name: "flexible CBF with numeric selector", policy: "REP 1\nCBF 4294967295\nSELECT 1 FROM *", upload: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			addr := &apiserver.PostContainerOK{}
+			postContainerWithEACL(ctx, t, httpClient, signedToken, apiserver.ContainerPostInfo{
+				ContainerName:   randomString(),
+				PlacementPolicy: tc.policy,
+				BasicAcl:        acl.NamePublicRW,
+			}, http.StatusCreated, addr)
+
+			request, err := http.NewRequest(http.MethodGet, testHost+"/v1/containers/"+addr.ContainerId, nil)
+			require.NoError(t, err)
+
+			cnrInfo := &apiserver.ContainerInfo{}
+			doRequest(t, httpClient, request.WithContext(ctx), http.StatusOK, cnrInfo)
+
+			require.Equal(t, tc.policy, cnrInfo.PlacementPolicy)
+
+			if !tc.upload {
+				return
+			}
+
+			request, err = http.NewRequest(http.MethodPost, testHost+"/v1/objects/"+addr.ContainerId, bytes.NewBufferString("content of file"))
+			require.NoError(t, err)
+			request.Header.Set("Content-Type", "text/plain")
+
+			doRequest(t, httpClient, request.WithContext(ctx), http.StatusOK, nil)
+		})
+	}
+
+	for _, tc := range []struct {
+		name   string
+		policy string
+		status int
+		errMsg string
+	}{
+		{name: "REP 0", policy: "REP 0", status: http.StatusBadRequest, errMsg: "couldn't parse placement policy"},
+		// Rejected by the SDK client before the request is sent to NeoFS.
+		{name: "select all without flexible CBF", policy: "REP 1\nSELECT * FROM *", status: http.StatusInternalServerError,
+			errMsg: "invalid storage policy: invalid selector #0: zero count is allowed with flexible CBF only"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, er := postContainerWithEACL(ctx, t, httpClient, signedToken, apiserver.ContainerPostInfo{
+				ContainerName:   randomString(),
+				PlacementPolicy: tc.policy,
+			}, tc.status, nil)
+
+			require.Contains(t, er.Message, tc.errMsg)
+		})
+	}
 }
 
 func prepareCommonHeaders(header http.Header, bearerToken *handlers.BearerToken) {

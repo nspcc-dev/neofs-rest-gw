@@ -143,3 +143,10 @@ func TestEACLFromNative(t *testing.T) {
 	require.Equal(t, apiserver.ALLOW, res.Records[1].Action)
 	require.Equal(t, apiserver.PUT, res.Records[1].Operation)
 }
+
+func TestCreateContainerInvalidPolicy(t *testing.T) {
+	for _, policy := range []string{"REP 0", "rep 1", "REP 1 SELECT"} {
+		_, err := createContainer(t.Context(), nil, nil, apiserver.ContainerPostInfo{PlacementPolicy: policy}, nil, nil, nil)
+		require.ErrorIs(t, err, errInvalidPolicy, policy)
+	}
+}
