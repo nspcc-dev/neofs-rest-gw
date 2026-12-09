@@ -1476,6 +1476,13 @@ components:
         <h5>Placement policy</h5>
         <p>Placement policy allows you control where and how the container (and its object) is stored. For example, you want to store 3 copies of every object, so you can use the following policy:</p>
         <pre><code>REP 3</code></pre>
+        <p><code>CBF 4294967295</code> is a special flexible container backup factor: with it, the selector count is the maximum number of container nodes instead of being multiplied by CBF, and <code>SELECT *</code> takes all nodes matching the selector. <code>SELECT *</code> is allowed only with the flexible CBF. For example, to use all nodes of the network as container nodes for 2 object replicas or for 3/1 erasure coding:</p>
+        <pre><code>REP 2
+        CBF 4294967295
+        SELECT * FROM *</code></pre>
+        <pre><code>EC 3/1 IN X
+        CBF 4294967295
+        SELECT * FROM * AS X</code></pre>
         <p><a href="https://github.com/nspcc-dev/neofs-spec/blob/master/01-arch/02-policy.md">More about policy</a>.</p>
 
         <h5>Basic ACL</h5>

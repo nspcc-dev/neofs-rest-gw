@@ -5,6 +5,7 @@ This document outlines major changes between releases.
 ## [Unreleased]
 
 ### Added
+- Documentation for flexible CBF and `SELECT *` in container placement policies (#454)
 
 ### Fixed
 - 500/504 status instead of 400 for object upload with payload shorter than Content-Length (#445)
