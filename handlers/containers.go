@@ -473,7 +473,7 @@ func getContainerEACL(ctx context.Context, p *pool.Pool, cnrID cid.ID) (*apiserv
 // eaclFromNative converts [eacl.Table] to [apiserver.Eacl] skipping no-op records.
 func eaclFromNative(cnrID cid.ID, table eacl.Table) (*apiserver.Eacl, error) {
 	tableResp := &apiserver.Eacl{
-		ContainerId: cnrID.EncodeToString(),
+		ContainerId: cnrID.EncodeToString(), //nolint:staticcheck // Returned until removed.
 		Records:     make([]apiserver.Record, 0, len(table.Records())),
 	}
 

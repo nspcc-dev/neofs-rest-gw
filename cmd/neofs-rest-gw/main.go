@@ -13,7 +13,6 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/nspcc-dev/neofs-rest-gw/handlers/apiserver"
 	"github.com/nspcc-dev/neofs-rest-gw/static/docs"
-	middleware "github.com/oapi-codegen/echo-middleware"
 	"go.uber.org/zap"
 )
 
@@ -48,19 +47,10 @@ func main() {
 		logger.Fatal("get swagger definition", zap.Error(err))
 	}
 
-	e := echo.New()
-	e.HideBanner = true
-	e.StaticFS(docsURL, docs.FS)
-	e.Add(http.MethodHead, docsURL+"*", echo.StaticDirectoryHandler(docs.FS, false))
-
-	e.GET(swaggerURL, swaggerDocHandler)
-	e.HEAD(swaggerURL, swaggerDocHandler)
-
-	e.GET("/", redirectHandler)
-	e.HEAD("/", redirectHandler)
-
-	e.Group(baseURL, middleware.OapiRequestValidator(swagger))
-	apiserver.RegisterHandlers(e, neofsAPI)
+	e, err := newEcho(logger, neofsAPI)
+	if err != nil {
+		logger.Fatal("init http server", zap.Error(err))
+	}
 
 	var serverURL string
 	servers := make(openapi3.Servers, len(serverCfg.Endpoints))
@@ -134,6 +124,30 @@ func main() {
 		}
 		logger.Fatal("shutdown http and https", zap.Error(err))
 	}
+}
+
+// newEcho creates the HTTP server; only API routes are validated.
+func newEcho(log *zap.Logger, api apiserver.ServerInterface) (*echo.Echo, error) {
+	validator, err := newRequestValidator(log)
+	if err != nil {
+		return nil, fmt.Errorf("request validator: %w", err)
+	}
+
+	e := echo.New()
+	e.HideBanner = true
+	e.StaticFS(docsURL, docs.FS)
+	e.Add(http.MethodHead, docsURL+"*", echo.StaticDirectoryHandler(docs.FS, false))
+
+	e.GET(swaggerURL, swaggerDocHandler)
+	e.HEAD(swaggerURL, swaggerDocHandler)
+
+	e.GET("/", redirectHandler)
+	e.HEAD("/", redirectHandler)
+
+	e.Use(validator.wrap)
+	apiserver.RegisterHandlersWithBaseURL(e, api, baseURL)
+
+	return e, nil
 }
 
 func swaggerDocHandler(c echo.Context) error {
