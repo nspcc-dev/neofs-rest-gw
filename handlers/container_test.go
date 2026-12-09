@@ -145,7 +145,11 @@ func TestEACLFromNative(t *testing.T) {
 }
 
 func TestCreateContainerInvalidPolicy(t *testing.T) {
-	for _, policy := range []string{"REP 0", "rep 1", "REP 1 SELECT"} {
+	for _, policy := range []string{
+		"REP 0", "rep 1", "REP 1 SELECT",
+		// MINPARTS must be in [data, data+parity].
+		"EC 3/1 MINPARTS 2", "EC 3/1 MINPARTS 5",
+	} {
 		_, err := createContainer(t.Context(), nil, nil, apiserver.ContainerPostInfo{PlacementPolicy: policy}, nil, nil, nil)
 		require.ErrorIs(t, err, errInvalidPolicy, policy)
 	}
