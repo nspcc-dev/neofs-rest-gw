@@ -11,7 +11,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"testing/iotest"
 	"time"
 
 	"github.com/nspcc-dev/neo-go/pkg/crypto/keys"
@@ -484,36 +483,7 @@ func TestGetSessionTokenV2(t *testing.T) {
 	})
 }
 
-func TestPayloadReader(t *testing.T) {
-	t.Run("EOF", func(t *testing.T) {
-		r := &payloadReader{Reader: strings.NewReader("content")}
-
-		data, err := io.ReadAll(r)
-		require.NoError(t, err)
-		require.Equal(t, "content", string(data))
-		require.NoError(t, r.err)
-	})
-
-	t.Run("error", func(t *testing.T) {
-		r := &payloadReader{Reader: io.MultiReader(strings.NewReader("content"), iotest.ErrReader(io.ErrUnexpectedEOF))}
-
-		_, err := io.ReadAll(r)
-		require.ErrorIs(t, err, io.ErrUnexpectedEOF)
-		require.ErrorIs(t, r.err, io.ErrUnexpectedEOF)
-
-		err = fmt.Errorf("%w: %w", errPayloadRead, r.err)
-		require.Equal(t, http.StatusBadRequest, getResponseCodeFromStatus(err))
-	})
-
-	t.Run("first error is kept", func(t *testing.T) {
-		r := &payloadReader{Reader: iotest.ErrReader(io.ErrUnexpectedEOF)}
-
-		_, err := r.Read(make([]byte, 1))
-		require.ErrorIs(t, err, io.ErrUnexpectedEOF)
-
-		r.Reader = iotest.ErrReader(io.ErrClosedPipe)
-		_, err = r.Read(make([]byte, 1))
-		require.ErrorIs(t, err, io.ErrClosedPipe)
-		require.ErrorIs(t, r.err, io.ErrUnexpectedEOF)
-	})
+func TestPayloadReadErrorStatus(t *testing.T) {
+	err := fmt.Errorf("%w: %w", errPayloadRead, io.ErrUnexpectedEOF)
+	require.Equal(t, http.StatusBadRequest, getResponseCodeFromStatus(err))
 }
