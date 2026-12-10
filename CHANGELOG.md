@@ -6,6 +6,7 @@ This document outlines major changes between releases.
 
 ### Added
 - Documentation for flexible CBF and `SELECT *` in container placement policies (#454)
+- Documentation for `MINPARTS` of EC rules in container placement policies (#453)
 
 ### Fixed
 - 500/504 status instead of 400 for object upload with payload shorter than Content-Length (#445)
