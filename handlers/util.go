@@ -32,16 +32,6 @@ type PrmAttributes struct {
 	DefaultFileName  string
 }
 
-// payloadReader remembers the first error of the underlying reader except
-// io.EOF. The payload consumer can't be relied on to return it: when the
-// request body is shorter than Content-Length, the HTTP server cancels the
-// request context right along with io.ErrUnexpectedEOF, so the consumer may
-// fail with the context error instead.
-type payloadReader struct {
-	io.Reader
-	err error
-}
-
 const (
 	SystemAttributePrefix = "__NEOFS__"
 
@@ -321,15 +311,6 @@ func addExpirationHeaders(headers map[string]string, params apiserver.NewUploadC
 	}
 }
 
-func (r *payloadReader) Read(p []byte) (int, error) {
-	n, err := r.Reader.Read(p)
-	if err != nil && !errors.Is(err, io.EOF) && r.err == nil {
-		r.err = err
-	}
-
-	return n, err
-}
-
 // shares code of NeoFS object recording performed by various RestAPI methods.
 func (a *RestAPI) putObject(ctx echo.Context, hdr object.Object, bt *bearer.Token, sessionToken *sessionv2.Token, payload io.Reader) (oid.ID, error) {
 	var opts client.PrmObjectPutInit
@@ -344,12 +325,11 @@ func (a *RestAPI) putObject(ctx echo.Context, hdr object.Object, bt *bearer.Toke
 		return oid.ID{}, fmt.Errorf("init: %w", err)
 	}
 
-	pr := &payloadReader{Reader: payload}
-	_, err = writer.ReadFrom(pr)
-	if pr.err != nil {
-		return oid.ID{}, fmt.Errorf("%w: %w", errPayloadRead, pr.err)
-	}
-	if err != nil {
+	if _, err = writer.ReadFrom(payload); err != nil {
+		// request body is shorter than the declared Content-Length
+		if errors.Is(err, io.ErrUnexpectedEOF) {
+			return oid.ID{}, fmt.Errorf("%w: %w", errPayloadRead, err)
+		}
 		return oid.ID{}, fmt.Errorf("read from: %w", err)
 	}
 
