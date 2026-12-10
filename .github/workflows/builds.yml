@@ -55,7 +55,10 @@ jobs:
         run: if [[ $(make version) == *"dirty"* ]]; then exit 1; fi
 
       - name: Build CLI
-        run: BUILD_OS=${{ matrix.go_os }} BUILD_ARCH=${{ matrix.go_arch }} make
+        run: make
+        env:
+          GOOS: ${{ matrix.go_os }}
+          GOARCH: ${{ matrix.go_arch }}
 
       - name: Rename CLI binary
         run: mv ./bin/neofs-rest-gw* ./bin/neofs-rest-gw-${{ matrix.go_os }}-${{ matrix.go_arch }}${{ (matrix.go_os == 'windows' && '.exe') || '' }}
