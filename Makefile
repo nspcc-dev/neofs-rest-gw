@@ -3,22 +3,10 @@
 REPO ?= "$(shell go list -m)"
 VERSION ?= "$(shell git describe --tags --match "v*" --dirty --always --abbrev=8 | sed 's/^v//' 2>/dev/null || cat VERSION 2>/dev/null || echo "develop")"
 
-BUILD_OS ?= linux
-BUILD_ARCH ?= amd64
 GO_VERSION ?= 1.26
 
 HUB_IMAGE ?= nspccdev/neofs-rest-gw
 HUB_TAG ?= "$(shell echo ${VERSION} | sed 's/^v//')"
-
-UNAME = "$(shell uname)/$(shell uname -m)"
-
-ifeq ($(UNAME), "Darwin/arm64")
-	BUILD_OS=darwin
-	BUILD_ARCH=arm64
-endif
-ifeq ($(UNAME), "Darwin/x86_64")
-	BUILD_OS=darwin
-endif
 
 # List of binaries to build. For now just one.
 BINDIR = bin
@@ -33,8 +21,6 @@ all: generate-server $(BINS)
 $(BINS): $(DIRS)
 	@echo "⇒ Build $@"
 	CGO_ENABLED=0 \
-	GOOS=$(BUILD_OS) \
-	GOARCH=$(BUILD_ARCH) \
 	go build -v -trimpath \
 	-ldflags "-X main.Version=$(VERSION)" \
 	-o $@ ./cmd/neofs-rest-gw
@@ -43,9 +29,11 @@ $(DIRS):
 	@echo "⇒ Ensure dir: $@"
 	@mkdir -p $@
 
+# GOOS and GOARCH are reset: the generator runs on the build host, also when
+# the binary is cross-compiled.
 # Install generator
 install-generator:
-	@go install github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.8.0
+	@GOOS= GOARCH= go install github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.8.0
 
 # Generate server by openapi spec
 generate-server: install-generator
@@ -113,8 +101,6 @@ docker/all:
 		-w /src \
 		-u `stat -c "%u:%g" .` \
 		--env HOME=/src \
-		--env BUILD_OS=$(BUILD_OS) \
-		--env BUILD_ARCH=$(BUILD_ARCH) \
 		golang:$(GO_VERSION) make all
 
 # Print version

@@ -10,12 +10,14 @@ This document outlines major changes between releases.
 ### Fixed
 - 500/504 status instead of 400 for object upload with payload shorter than Content-Length (#445)
 - 500 status instead of 400 for container creation with unparsable placement policy (#454)
+- amd64 binary in the `linux/arm64` Docker image and in `make` builds on Linux arm64 hosts (#460)
 
 ### Changed
 - API requests are validated against the OpenAPI spec (#456)
 - `containerId` in the eACL body is optional and deprecated, it is taken from the path (#459)
 
 ### Removed
+- `BUILD_OS` and `BUILD_ARCH` Makefile variables, use `GOOS` and `GOARCH` (#460)
 
 ### Updated
 - github.com/nspcc-dev/neofs-sdk-go v1.0.0-rc.24 => v1.0.0-rc.25.0.20261204074533-679f5e5055d3 (#457)
