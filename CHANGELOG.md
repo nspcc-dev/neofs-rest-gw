@@ -5,6 +5,20 @@ This document outlines major changes between releases.
 ## [Unreleased]
 
 ### Added
+
+### Fixed
+
+### Changed
+
+### Removed
+
+### Updated
+
+### Upgrading from 0.22.0
+
+## [0.22.0] - 2026-12-10
+
+### Added
 - Documentation for flexible CBF and `SELECT *` in container placement policies (#454)
 - Documentation for `MINPARTS` of EC rules in container placement policies (#453)
 
@@ -21,9 +35,10 @@ This document outlines major changes between releases.
 - `BUILD_OS` and `BUILD_ARCH` Makefile variables, use `GOOS` and `GOARCH` (#460)
 
 ### Updated
+- go.opentelemetry.io/otel/trace from 1.45.0 to 1.47.0 (#448)
 - github.com/nspcc-dev/neofs-sdk-go v1.0.0-rc.24 => v1.0.0-rc.25.0.20261210073923-da5df015ce38 (#457, #464)
 - github.com/getkin/kin-openapi v0.149.0 => v0.153.0 (#457)
-- github.com/labstack/echo/v4 v4.16.3 => v4.16.6 (#457)
+- github.com/labstack/echo/v4 v4.16.3 => v4.16.6 (#449, #457)
 - github.com/moby/moby/api v1.56.1 => v1.57.0 (#457)
 - github.com/nspcc-dev/neo-go v0.123.0 => v0.124.0 (#457)
 - github.com/oapi-codegen/echo-middleware v1.1.0 => v1.2.1 (#457)
@@ -34,6 +49,7 @@ This document outlines major changes between releases.
 - github.com/testcontainers/testcontainers-go v0.44.0 => v0.45.0 (#457)
 
 ### Upgrading from 0.21.0
+This gateway requires NeoFS node 0.59.0.
 
 ## [0.21.0] - 2026-10-30
 
@@ -647,4 +663,5 @@ Please refer to [GitHub releases](https://github.com/nspcc-dev/neofs-rest-gw/rel
 [0.19.1]: https://github.com/nspcc-dev/neofs-rest-gw/compare/v0.19.0...v0.19.1
 [0.20.0]: https://github.com/nspcc-dev/neofs-rest-gw/compare/v0.19.1...v0.20.0
 [0.21.0]: https://github.com/nspcc-dev/neofs-rest-gw/compare/v0.20.0...v0.21.0
-[Unreleased]: https://github.com/nspcc-dev/neofs-rest-gw/compare/v0.21.0...master
+[0.22.0]: https://github.com/nspcc-dev/neofs-rest-gw/compare/v0.21.0...v0.22.0
+[Unreleased]: https://github.com/nspcc-dev/neofs-rest-gw/compare/v0.22.0...master
