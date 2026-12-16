@@ -2022,8 +2022,8 @@ func restContainerPostPlacementPolicies(ctx context.Context, t *testing.T, signe
 		{name: "REP 0", policy: "REP 0", status: http.StatusBadRequest, errMsg: "couldn't parse placement policy"},
 		{name: "MINPARTS above data+parity", policy: "EC 1/1 MINPARTS 3", status: http.StatusBadRequest, errMsg: "couldn't parse placement policy"},
 		// Rejected by the SDK client before the request is sent to NeoFS.
-		{name: "select all without flexible CBF", policy: "REP 1\nSELECT * FROM *", status: http.StatusInternalServerError,
-			errMsg: "invalid storage policy: invalid selector #0: zero count is allowed with flexible CBF only"},
+		{name: "select all without flexible CBF", policy: "REP 1\nSELECT * FROM *", status: http.StatusBadRequest,
+			errMsg: "couldn't parse placement policy: invalid policy: invalid selector #0: zero count is allowed with flexible CBF only"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, er := postContainerWithEACL(ctx, t, httpClient, signedToken, apiserver.ContainerPostInfo{

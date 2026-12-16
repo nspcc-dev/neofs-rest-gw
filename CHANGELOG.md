@@ -9,10 +9,12 @@ This document outlines major changes between releases.
 ### Fixed
 
 ### Changed
+- GW now supports EC part objects with fields instead of attributes (#468)
 
 ### Removed
 
 ### Updated
+- github.com/nspcc-dev/neofs-sdk-go github.com/nspcc-dev/neofs-sdk-go v1.0.0-rc.25.0.20261210073923-da5df015ce38 => v1.0.0-rc.25.0.20261217122824-4ae44c10eb76 (#468)
 
 ### Upgrading from 0.22.0
 
